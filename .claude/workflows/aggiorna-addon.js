@@ -66,7 +66,17 @@ if (!boot || !boot.addons || !boot.addons.length) {
   log('Bootstrap fallito: impossibile leggere il manifest. Stop.')
   return { error: 'bootstrap_failed' }
 }
-const ADDONS = boot.addons
+// Dal 2026-12-21 l'utente gioca solo a WoW Forever ("fino a prova contraria"): di default si
+// auditano e installano SOLO gli addon con "forever" in `giochi`, e solo su _forever_. Gli addon
+// condivisi (EllesmereUI, BigWigs...) restano alla versione vecchia su retail, e il campo
+// `version` del manifest da quel momento vale per Forever. Per tornare al giro completo:
+// Workflow({ name: "aggiorna-addon", args: { retail: true } }).
+const CON_RETAIL = !!(args && args.retail)
+const ADDONS = CON_RETAIL ? boot.addons : boot.addons.filter(a => a.forever)
+if (!CON_RETAIL) {
+  const saltati = boot.addons.filter(a => !a.forever).map(a => a.name)
+  log(`Solo Forever: ${ADDONS.length} addon. Saltati perche' solo retail: ${saltati.join(', ') || 'nessuno'}.`)
+}
 // flavor token retail, es "12.0.7.68235" -> BUILD "12.0.7" e token "120007"
 const p = boot.build.split('.')
 const BUILD = `${p[0]}.${p[1]}.${p[2]}`
@@ -137,8 +147,8 @@ const installed = await parallel(updates.map(u => () => {
   const m = ADDONS.find(a => a.name === u.name) || {}
   const senza = (m.senza || []).join(' ')
   // retail=false (addon solo Forever): niente passo 6, si installa solo il 6b.
-  const passoRetail = m.retail === false
-    ? `6. SALTA retail: questo addon sta SOLO su WoW Forever, non toccare "${ADDONS_PATH}".\n`
+  const passoRetail = (m.retail === false || !CON_RETAIL)
+    ? `6. SALTA retail: ${m.retail === false ? 'questo addon sta SOLO su WoW Forever' : 'questo giro aggiorna solo WoW Forever'}, non toccare "${ADDONS_PATH}".\n`
     : `6. Per OGNI cartella X estratta: cp -r "${ADDONS_PATH}/X" "/tmp/wow-upd/wf/bak/X" 2>/dev/null ; rm -rf "${ADDONS_PATH}/X" ; cp -r "ext_${u.name}/X" "${ADDONS_PATH}/X"\n`
   const passoForever = m.forever
     ? `6b. ANCHE WoW Forever: per OGNI cartella X estratta che NON e' fra [${senza}]: cp -r "${FOREVER_PATH}/X" "/tmp/wow-upd/wf/bak/forever_X" 2>/dev/null ; rm -rf "${FOREVER_PATH}/X" ; cp -r "ext_${u.name}/X" "${FOREVER_PATH}/X". Le cartelle elencate fra parentesi su Forever NON si installano. Riporta in notes quante cartelle hai copiato su Forever.\n`
@@ -151,7 +161,7 @@ Passi (bash):
 3. file "${u.fileName}"  -> DEVE contenere "Zip archive". Se e' HTML/XML/ASCII, ferma e restituisci ok=false con notes.
 4. rm -rf "ext_${u.name}" && mkdir "ext_${u.name}" && unzip -q "${u.fileName}" -d "ext_${u.name}"
 5. ls -1 "ext_${u.name}"  -> sono le cartelle addon top-level da installare.
-${passoRetail}${passoForever}7. Leggi la riga '## Version' e '## Interface' del .toc principale installato (quello che matcha il nome cartella primaria) per confermare.
+${passoRetail}${passoForever}7. Leggi la riga '## Version' e '## Interface' del .toc principale installato (su Forever se retail e' saltato) (quello che matcha il nome cartella primaria) per confermare.
 Restituisci: name, newVer (dal toc), folders (array cartelle installate), tocInterface (riga ## Interface), ok=true se versione installata == "${u.latest}", notes.`,
     { label: `install:${u.name}`, phase: 'Update', schema: INSTALL_SCHEMA }
   )
@@ -159,6 +169,7 @@ Restituisci: name, newVer (dal toc), folders (array cartelle installate), tocInt
 
 return {
   build: boot.build,
+  soloForever: !CON_RETAIL,
   flavor: TOKEN,
   auditedCount: valid.length,
   failedAudit: ADDONS.filter(a => !valid.find(v => v.name === a.name && v.latest !== '?')).map(a => a.name),
