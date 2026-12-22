@@ -1,7 +1,0 @@
-## Interface: 16001
-## Title: WowManager Barre
-## Notes: Tutte le barre azione uguali fra le due spec: le rimette al cambio spec e dopo ogni caricamento.
-## Version: 1.0
-## SavedVariablesPerCharacter: WowManagerBarreDB
-
-WowManagerBarre.lua
