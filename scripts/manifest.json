@@ -42,6 +42,16 @@
       "body_file": "dump-launcher.lua",
       "notes": "Nasce dalla misura: i quattro dump sono attrezzi che si usano qualche volta al mese, ma da addon normali costavano ogni sessione 2,6 MB di SavedVariables letti al login, tenuti in memoria e riscritti a ogni /reload (tier 1561 KB, mount 596, prof 271, cvar 193) piu' 95 KB di Lua compilati. Dichiarandoli LoadOnDemand quel conto sparisce, ma un addon non caricato non puo' registrare il proprio comando: serve un residente minimo, ed e' questo. Tiene anche i due inneschi automatici che devono scattare a modulo scarico: NEW_MOUNT_ADDED (con l'attesa anti-raffica e il riguardo per il diario aperto) e, al login, una FIRMA delle professioni -- poche chiamate, senza caricare nulla -- che fa partire il dump professioni solo se e' cambiato qualcosa, invece di ripercorrere gli alberi a ogni login e a ogni /reload."
     },
+    "shared-bars": {
+      "kind": "script",
+      "name": "Barre uguali fra le spec (Forever)",
+      "desc": "Addon locale per WoW Forever: tutte le barre azione restano identiche fra le due spec; le differenze si fanno con macro [spec:1]/[spec:2].",
+      "lang": "lua",
+      "when": "Installato una volta in _forever_/Interface/AddOns/WowManagerBarre (riavvio del client). Al primo login prende come riferimento le barre della spec attiva; /wmbarre salva per rifarlo.",
+      "warn": "Una spell che la spec attiva non conosce non si puo' piazzare: quello slot resta della spec. Per le spell diverse fra spec usa una macro.",
+      "body_file": "shared-bars.lua",
+      "notes": "2026-12-22, su richiesta: 'barre sempre tutte uguali, al massimo lo switch di alcune spell con macro'. Il gioco tiene un set per gruppo di talenti; Spec Keeper (CurseForge) salva un set PER spec e non condivide, EllesmereUI su Forever non gestisce la doppia spec (Builder su una spec per classe). Registra gli slot 1-180 a ogni ACTIONBAR_SLOT_CHANGED (SavedVariablesPerCharacter) e li rimette su ACTIVE_TALENT_GROUP_CHANGED e a ogni PLAYER_ENTERING_WORLD, con seconda passata a +3s. Copre anche il bug di Forever che svuota le barre: 12+ slot svuotati nello stesso mezzo secondo = bug, si rimette invece di registrare. Mai in combattimento ne' col cursore pieno. Non verificato in gioco alla scrittura."
+    },
     "transmog-tier-dump": {
       "kind": "script",
       "name": "Dump collezione tier set",
