@@ -41,7 +41,7 @@
       "warn": "Senza questo addon i quattro dump restano usabili solo caricandoli a mano: è lui a registrare i comandi, che un addon LoadOnDemand non può registrare da sé.",
       "body_file": "dump-launcher.lua",
       "notes": "Nasce dalla misura: i quattro dump sono attrezzi che si usano qualche volta al mese, ma da addon normali costavano ogni sessione 2,6 MB di SavedVariables letti al login, tenuti in memoria e riscritti a ogni /reload (tier 1561 KB, mount 596, prof 271, cvar 193) piu' 95 KB di Lua compilati. Dichiarandoli LoadOnDemand quel conto sparisce, ma un addon non caricato non puo' registrare il proprio comando: serve un residente minimo, ed e' questo. Tiene anche i due inneschi automatici che devono scattare a modulo scarico: NEW_MOUNT_ADDED (con l'attesa anti-raffica e il riguardo per il diario aperto) e, al login, una FIRMA delle professioni -- poche chiamate, senza caricare nulla -- che fa partire il dump professioni solo se e' cambiato qualcosa, invece di ripercorrere gli alberi a ogni login e a ogni /reload."
-    },
+    },
     "transmog-tier-dump": {
       "kind": "script",
       "name": "Dump collezione tier set",
