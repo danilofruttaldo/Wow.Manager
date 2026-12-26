@@ -45,12 +45,12 @@
     "wim-backup": {
       "kind": "script",
       "name": "Copia dello storico sussurri (WIM)",
-      "desc": "Copia datata del SavedVariables di WIM (conversazioni e archivio dei sussurri di Forever) in Documenti\\WoW Backup\\WIM, solo se cambiato.",
+      "desc": "Storico sussurri di WIM (Forever) in Documenti\\WoW Backup\\WIM: copia datata del SavedVariables e un file di testo per persona, in ordine cronologico e diviso per sessioni.",
       "lang": "powershell",
       "when": "Da solo a ogni /aggiorna-addon; a mano quando vuoi una copia in piu'.",
       "warn": "Le chat sono private: la copia sta fuori dal repo e fuori dalla WTF, e non va mai committata.",
       "body_file": "wim-backup.ps1",
-      "notes": "2026-12-26, richiesta: 'ad ogni aggiornamento di addon backuppa le conversazioni da qualche parte'. WIM tiene tutto in WTF/Account/<ACC>/SavedVariables/WIM.lua (WIM3_History, WIM3_HistoryArchive). Lo storico di WIM si autopota (default: 2 settimane, 500 messaggi per contatto) e le copie restano: e' il motivo per cui valgono. Confronto per SHA256 con l'ultima copia: a storico invariato non ne aggiunge. Il workflow lo lancia con un agente a sforzo basso in parallelo al bootstrap e riporta l'esito nel campo backupWim."
+      "notes": "2026-12-26, richiesta: 'ad ogni aggiornamento di addon backuppa le conversazioni da qualche parte'. WIM tiene tutto in WTF/Account/<ACC>/SavedVariables/WIM.lua (WIM3_History, WIM3_HistoryArchive). Lo storico di WIM si autopota (default: 2 settimane, 500 messaggi per contatto) e le copie restano: e' il motivo per cui valgono. Confronto per SHA256 con l'ultima copia: a storico invariato non ne aggiunge. Il workflow lo lancia con un agente a sforzo basso in parallelo al bootstrap e riporta l'esito nel campo backupWim. Dal 2026-12-26 anche un .txt per persona: conversazioni\\<nome>.txt leggibile (sessioni = pause oltre 30 minuti, giorno e data in testa, nome del giorno dalla cultura it-IT per non scrivere accenti nel .ps1), rigenerato da dati\\<nome>.txt che si fonde a ogni giro e quindi non perde i messaggi che WIM pota."
     },
     "transmog-tier-dump": {
       "kind": "script",
