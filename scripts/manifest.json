@@ -42,6 +42,16 @@
       "body_file": "dump-launcher.lua",
       "notes": "Nasce dalla misura: i quattro dump sono attrezzi che si usano qualche volta al mese, ma da addon normali costavano ogni sessione 2,6 MB di SavedVariables letti al login, tenuti in memoria e riscritti a ogni /reload (tier 1561 KB, mount 596, prof 271, cvar 193) piu' 95 KB di Lua compilati. Dichiarandoli LoadOnDemand quel conto sparisce, ma un addon non caricato non puo' registrare il proprio comando: serve un residente minimo, ed e' questo. Tiene anche i due inneschi automatici che devono scattare a modulo scarico: NEW_MOUNT_ADDED (con l'attesa anti-raffica e il riguardo per il diario aperto) e, al login, una FIRMA delle professioni -- poche chiamate, senza caricare nulla -- che fa partire il dump professioni solo se e' cambiato qualcosa, invece di ripercorrere gli alberi a ogni login e a ogni /reload."
     },
+    "wim-backup": {
+      "kind": "script",
+      "name": "Copia dello storico sussurri (WIM)",
+      "desc": "Copia datata del SavedVariables di WIM (conversazioni e archivio dei sussurri di Forever) in Documenti\\WoW Backup\\WIM, solo se cambiato.",
+      "lang": "powershell",
+      "when": "Da solo a ogni /aggiorna-addon; a mano quando vuoi una copia in piu'.",
+      "warn": "Le chat sono private: la copia sta fuori dal repo e fuori dalla WTF, e non va mai committata.",
+      "body_file": "wim-backup.ps1",
+      "notes": "2026-12-26, richiesta: 'ad ogni aggiornamento di addon backuppa le conversazioni da qualche parte'. WIM tiene tutto in WTF/Account/<ACC>/SavedVariables/WIM.lua (WIM3_History, WIM3_HistoryArchive). Lo storico di WIM si autopota (default: 2 settimane, 500 messaggi per contatto) e le copie restano: e' il motivo per cui valgono. Confronto per SHA256 con l'ultima copia: a storico invariato non ne aggiunge. Il workflow lo lancia con un agente a sforzo basso in parallelo al bootstrap e riporta l'esito nel campo backupWim."
+    },
     "transmog-tier-dump": {
       "kind": "script",
       "name": "Dump collezione tier set",

@@ -18,6 +18,17 @@ const ADDONS_PATH = "/c/Program Files (x86)/World of Warcraft/_retail_/Interface
 // disinstallata, e scriverci ancora vorrebbe dire aggiornare una cartella che nessuno legge.
 const FOREVER_PATH = "/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
 
+// ---- Copia dello storico sussurri di WIM (dal 2026-12-26, richiesta utente) ----
+// Parte subito e in parallelo al resto; il risultato si raccoglie solo in fondo. Lo script
+// copia WIM.lua (WIM3_History + WIM3_HistoryArchive) in Documenti\WoW Backup\WIM, fuori dal
+// repo e dalla WTF, solo se e' cambiato. Le chat sono private: mai nel repo.
+const backupP = agent(
+`Esegui esattamente questo comando PowerShell e restituisci il suo output testuale, senza commenti:
+powershell -NoProfile -File ${REPO}/scripts/wim-backup.ps1
+Non modificare nulla e non eseguire altro. Se il comando fallisce, restituisci il messaggio d'errore.`,
+  { label: 'backup:wim', phase: 'Bootstrap', effort: 'low' }
+)
+
 // ---- Bootstrap: leggi il manifest (la fonte di verita') ----
 phase('Bootstrap')
 const BOOT_SCHEMA = {
@@ -167,7 +178,10 @@ Restituisci: name, newVer (dal toc), folders (array cartelle installate), tocInt
   )
 }))
 
+const backupWim = await backupP
+
 return {
+  backupWim: backupWim || 'backup WIM: agente senza risposta, copia NON verificata',
   build: boot.build,
   soloForever: !CON_RETAIL,
   flavor: TOKEN,
